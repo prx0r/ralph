@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avatar Video API - Agent Skill</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        h1 { color: #ff6b6b; font-size: 2.5em; margin-bottom: 10px; }
+        h2 { color: #4ecdc4; margin-top: 40px; margin-bottom: 15px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        h3 { color: #95e1d3; margin-top: 25px; margin-bottom: 10px; }
+        .subtitle { color: #888; font-size: 1.1em; margin-bottom: 30px; }
+        .endpoint {
+            background: #151520;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .method {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+        .url { color: #4ecdc4; font-family: monospace; font-size: 1.1em; }
+        pre {
+            background: #0d0d12;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        code {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            color: #a8d8ea;
+            font-size: 0.9em;
+        }
+        .example-box {
+            background: #1a1a2e;
+            border-left: 4px solid #4ecdc4;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .tag {
+            display: inline-block;
+            background: #333;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+        .warning {
+            background: #ffeb3b20;
+            border-left: 4px solid #ffeb3b;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th {
+            background: #1a1a2e;
+            text-align: left;
+            padding: 12px;
+            color: #4ecdc4;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #333;
+        }
+        .quick-start {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 2px solid #4ecdc4;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .copy-btn {
+            background: #4ecdc4;
+            color: #0a0a0f;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .copy-btn:hover { background: #3dbdb4; }
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 1px solid #333;
+            margin-bottom: 40px;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .step {
+            background: #151520;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .step-number {
+            font-size: 2em;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>🎬 Avatar Video API</h1>
+        <p class="subtitle">Turn text into talking avatars. Make any character say anything.</p>
+    </div>
+
+    <div class="quick-start">
+        <h2>⚡ Quick Start</h2>
+        <p>Copy this command and run it:</p>
+        <pre><code>curl -X POST http://localhost:3000/avatar/generate \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Hello, I am a wise wizard!", "character": "wise old wizard"}' \
+  --output wizard-video.mp4</code></pre>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <p style="margin-top: 15px;">That's it! You'll get a video of a wizard saying your text.</p>
+    </div>
+
+    <h2>🔧 How It Works</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>TTS</h3>
+            <p>Converts your text to speech</p>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>Image</h3>
+            <p>Creates avatar from description</p>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>Video</h3>
+            <p>Animates the image</p>
+        </div>
+        <div class="step">
+            <div class="step-number">4</div>
+            <h3>Lip Sync</h3>
+            <p>Matches mouth to audio</p>
+        </div>
+    </div>
+
+    <h2>📡 API Endpoints</h2>
+
+    <div class="endpoint">
+        <span class="method">POST</span>
+        <span class="url">/avatar/generate</span>
+        <p style="margin-top: 10px;">Full pipeline: text + character → video</p>
+        
+        <h3>Request:</h3>
+        <pre><code>{
+  "text": "What the avatar should say",
+  "character": "Description of the character"
+}</code></pre>
+
+        <h3>Examples:</h3>
+        <div class="example-box">
+            <strong>Robot assistant:</strong><br>
+            <code>{"text": "How can I help you?", "character": "futuristic AI robot"}</code>
+        </div>
+        <div class="example-box">
+            <strong>Friendly bear:</strong><br>
+            <code>{"text": "Welcome to my forest!", "character": "big brown bear"}</code>
+        </div>
+        <div class="example-box">
+            <strong>Professional:</strong><br>
+            <code>{"text": "Let me show you the data", "character": "professional business woman"}</code>
+        </div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">POST</span>
+        <span class="url">/tts</span>
+        <p style="margin-top: 10px;">Text to speech only (returns audio)</p>
+        <pre><code>{
+  "text": "Hello world",
+  "voice": "af_heart"
+}</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">POST</span>
+        <span class="url">/image</span>
+        <p style="margin-top: 10px;">Generate avatar image only</p>
+        <pre><code>{
+  "character": "cute anime cat girl"
+}</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">POST</span>
+        <span class="url">/video</span>
+        <p style="margin-top: 10px;">Convert image to animated video</p>
+        <pre><code>{
+  "image": "base64_encoded_image",
+  "prompt": "person speaking naturally"
+}</code></pre>
+    </div>
+
+    <div class="endpoint">
+        <span class="method">POST</span>
+        <span class="url">/lipsync</span>
+        <p style="margin-top: 10px;">Sync video to audio</p>
+        <pre><code>{
+  "video": "base64_encoded_video",
+  "audio": "base64_encoded_audio"
+}</code></pre>
+    </div>
+
+    <h2>🎭 Character Guide</h2>
+    <p>Just describe what you want in plain English:</p>
+    
+    <table>
+        <tr>
+            <th>What You Want</th>
+            <th>Write This</th>
+        </tr>
+        <tr>
+            <td>Animal character</td>
+            <td><code>"big brown bear"</code></td>
+        </tr>
+        <tr>
+            <td>Fantasy character</td>
+            <td><code>"wise old wizard with long beard"</code></td>
+        </tr>
+        <tr>
+            <td>Robot</td>
+            <td><code>"futuristic AI robot assistant"</code></td>
+        </tr>
+        <tr>
+            <td>Professional</td>
+            <td><code>"professional business woman"</code></td>
+        </tr>
+        <tr>
+            <td>Cute character</td>
+            <td><code>"cute anime cat girl"</code></td>
+        </tr>
+    </table>
+
+    <div class="example-box">
+        <strong>💡 Pro tip:</strong> Add details for better results:<br>
+        <code>"tall dark wizard in purple robes"</code><br>
+        <code>"small friendly robot with blue LED eyes"</code>
+    </div>
+
+    <h2>🎙️ Voice Options</h2>
+    <p>For <code>/tts</code> endpoint, use these voice IDs:</p>
+    
+    <table>
+        <tr>
+            <th>Voice</th>
+            <th>Description</th>
+            <th>Best For</th>
+        </tr>
+        <tr>
+            <td><code>af_heart</code></td>
+            <td>Female, warm</td>
+            <td>Default</td>
+        </tr>
+        <tr>
+            <td><code>af_bella</code></td>
+            <td>Female, friendly</td>
+            <td>Cute characters</td>
+        </tr>
+        <tr>
+            <td><code>am_adam</code></td>
+            <td>Male, clear</td>
+            <td>Robots, AI</td>
+        </tr>
+        <tr>
+            <td><code>am_fenrir</code></td>
+            <td>Male, deep</td>
+            <td>Wizards, bears</td>
+        </tr>
+        <tr>
+            <td><code>bf_emma</code></td>
+            <td>British female</td>
+            <td>Professional</td>
+        </tr>
+    </table>
+
+    <h2>💻 Code Examples</h2>
+
+    <h3>JavaScript</h3>
+    <pre><code>async function createAvatar(text, character) {
+  const response = await fetch('http://localhost:3000/avatar/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, character })
+  });
+  return await response.blob();
+}
+
+const video = await createAvatar(
+  "Greetings from the digital realm!",
+  "wise wizard"
+);</code></pre>
+
+    <h3>Python</h3>
+    <pre><code>import requests
+
+def create_avatar(text, character):
+    response = requests.post(
+        'http://localhost:3000/avatar/generate',
+        json={'text': text, 'character': character}
+    )
+    return response.content
+
+video = create_avatar("Hello!", "robot")
+with open('output.mp4', 'wb') as f:
+    f.write(video)</code></pre>
+
+    <h3>Bash</h3>
+    <pre><code>curl -X POST http://localhost:3000/avatar/generate \
+  -d '{"text": "Hello", "character": "bear"}' \
+  --output video.mp4</code></pre>
+
+    <h2>🔑 Using Your Own API Key</h2>
+    <div class="warning">
+        <strong>Note:</strong> By default, this uses a shared key (rate limited). 
+        For unlimited usage, get your own key at <strong>https://getchute.com</strong>
+    </div>
+    <p>Add your key to requests:</p>
+    <pre><code>curl -X POST http://localhost:3000/avatar/generate \
+  -H "X-Chutes-Token: cpk_your_key_here" \
+  -d '{"text": "Hello", "character": "robot"}'</code></pre>
+
+    <h2>⚠️ Common Issues</h2>
+    <table>
+        <tr>
+            <th>Problem</th>
+            <th>Solution</th>
+        </tr>
+        <tr>
+            <td><code>Rate limited</code></td>
+            <td>Use your own Chutes API key</td>
+        </tr>
+        <tr>
+            <td><code>Generation failed</code></td>
+            <td>Try a simpler character description</td>
+        </tr>
+        <tr>
+            <td>Video is silent</td>
+            <td>Check that text isn't empty</td>
+        </tr>
+        <tr>
+            <td>Weird avatar</td>
+            <td>Be more specific: "friendly brown bear"</td>
+        </tr>
+    </table>
+
+    <h2>📖 Full Documentation</h2>
+    <p>For more details, see <code>skill.md</code> in this directory.</p>
+
+    <div style="text-align: center; margin-top: 60px; padding-top: 30px; border-top: 1px solid #333;">
+        <p style="color: #666;">🎬 Happy video making!</p>
+    </div>
+
+    <script>
+        function copyCode(btn) {
+            const code = btn.previousElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+    </script>
+</body>
+</html>
